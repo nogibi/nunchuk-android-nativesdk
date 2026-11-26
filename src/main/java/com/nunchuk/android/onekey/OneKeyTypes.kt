@@ -2,7 +2,6 @@ package com.nunchuk.android.onekey
 
 // Keep enum order in sync with libnunchuk's utils/onekey/types.hpp.
 enum class OneKeyTransport { USB, BLE }
-enum class OneKeyProtocol { V1, V2, AUTO }
 enum class OneKeyStepType { WRITE, READ_MORE, AWAITING_USER, COMPLETE, FAILED, RECONNECT }
 enum class OneKeyUserInteraction {
     NONE, UNLOCK_DEVICE, ENTER_PIN, ENTER_PASSPHRASE, VERIFY_ADDRESS,

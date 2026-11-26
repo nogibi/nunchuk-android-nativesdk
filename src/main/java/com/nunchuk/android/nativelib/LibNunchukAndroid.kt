@@ -32,7 +32,6 @@ import com.nunchuk.android.bitbox.BitBoxTransport
 import com.nunchuk.android.exception.NCNativeException
 import com.nunchuk.android.jade.JadeDeviceInfo
 import com.nunchuk.android.jade.JadeStep
-import com.nunchuk.android.onekey.OneKeyProtocol
 import com.nunchuk.android.onekey.OneKeyDeviceInfo
 import com.nunchuk.android.onekey.OneKeyStep
 import com.nunchuk.android.onekey.OneKeyTransport
@@ -2294,9 +2293,6 @@ internal class LibNunchukAndroid {
     external fun oneKeyCreateSession(
         sessionId: String,
         transport: OneKeyTransport,
-        protocol: OneKeyProtocol,
-        deviceName: String,
-        usbProductId: Int,
     ): OneKeyStep
 
     @Throws(NCNativeException::class)

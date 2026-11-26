@@ -19,10 +19,7 @@ class OneKeyNativeClient {
     fun createSession(
         sessionId: String,
         transport: OneKeyTransport,
-        protocol: OneKeyProtocol = OneKeyProtocol.AUTO,
-        deviceName: String = "",
-        usbProductId: Int = 0,
-    ): OneKeyStep = native.oneKeyCreateSession(sessionId, transport, protocol, deviceName, usbProductId)
+    ): OneKeyStep = native.oneKeyCreateSession(sessionId, transport)
 
     @Throws(NCNativeException::class)
     fun getMasterFingerprint(sessionId: String): OneKeyStep =

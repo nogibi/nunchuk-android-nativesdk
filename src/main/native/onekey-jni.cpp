@@ -173,24 +173,12 @@ jobject toOneKeyDeviceInfo(JNIEnv *env, const nunchuk::onekey::OneKeyDeviceInfo 
 extern "C" JNIEXPORT jobject JNICALL
 Java_com_nunchuk_android_nativelib_LibNunchukAndroid_oneKeyCreateSession(JNIEnv *env, jobject thiz,
                                                                          jstring session_id,
-                                                                         jobject transport,
-                                                                         jobject protocol,
-                                                                         jstring device_name,
-                                                                         jint usb_product_id) {
+                                                                         jobject transport) {
     try {
         const auto ordinal = enumOrdinal(env, transport);
         if (ordinal < 0 || ordinal > 1) throw std::invalid_argument("Invalid OneKey transport");
-        const auto protocol_ordinal = enumOrdinal(env, protocol);
-        if (protocol_ordinal < 0 || protocol_ordinal > 2)
-            throw std::invalid_argument("Invalid OneKey protocol");
-        if (usb_product_id < 0 || usb_product_id > 0xffff)
-            throw std::invalid_argument("Invalid OneKey USB product ID");
-        nunchuk::onekey::OneKeyDeviceHints hints;
-        hints.device_name = toString(env, device_name);
-        hints.usb_product_id = static_cast<uint16_t>(usb_product_id);
         auto &session = manager().forSession(
-            toString(env, session_id), static_cast<nunchuk::onekey::OneKeyTransport>(ordinal),
-            static_cast<nunchuk::onekey::OneKeyProtocol>(protocol_ordinal), hints);
+            toString(env, session_id), static_cast<nunchuk::onekey::OneKeyTransport>(ordinal));
         return toOneKeyStep(env, session.initialize());
     } catch (const std::exception &e) {
         Deserializer::convertStdException2JException(env, e);
