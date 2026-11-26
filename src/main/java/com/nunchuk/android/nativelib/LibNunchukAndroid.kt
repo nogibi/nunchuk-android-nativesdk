@@ -2295,6 +2295,8 @@ internal class LibNunchukAndroid {
         sessionId: String,
         transport: OneKeyTransport,
         protocol: OneKeyProtocol,
+        deviceName: String,
+        usbProductId: Int,
     ): OneKeyStep
 
     @Throws(NCNativeException::class)
@@ -2305,6 +2307,12 @@ internal class LibNunchukAndroid {
 
     @Throws(NCNativeException::class)
     external fun oneKeyCancel(sessionId: String): OneKeyStep
+
+    @Throws(NCNativeException::class)
+    external fun oneKeyOnTimeout(sessionId: String): OneKeyStep
+
+    @Throws(NCNativeException::class)
+    external fun oneKeyResume(sessionId: String): OneKeyStep
 
     @Throws(NCNativeException::class)
     external fun oneKeyOnDisconnected(sessionId: String): OneKeyStep

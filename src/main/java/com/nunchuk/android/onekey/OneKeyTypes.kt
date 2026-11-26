@@ -2,8 +2,8 @@ package com.nunchuk.android.onekey
 
 // Keep enum order in sync with libnunchuk's utils/onekey/types.hpp.
 enum class OneKeyTransport { USB, BLE }
-enum class OneKeyProtocol { V1, V2 }
-enum class OneKeyStepType { WRITE, READ_MORE, AWAITING_USER, COMPLETE, FAILED }
+enum class OneKeyProtocol { V1, V2, AUTO }
+enum class OneKeyStepType { WRITE, READ_MORE, AWAITING_USER, COMPLETE, FAILED, RECONNECT }
 enum class OneKeyUserInteraction {
     NONE, UNLOCK_DEVICE, ENTER_PIN, ENTER_PASSPHRASE, VERIFY_ADDRESS,
     EXPORT_PUBLIC_KEY, SIGN_MESSAGE, SIGN_TRANSACTION,
@@ -26,6 +26,8 @@ data class OneKeyStep(
     val onDeviceAvailable: Boolean = false,
     val onDeviceRequired: Boolean = false,
     val attachPinAvailable: Boolean = false,
+    // Arm/replace the timer when nonzero, then call onTimeout().
+    val timeoutMs: Int = 0,
 )
 
 data class OneKeyDeviceInfo(

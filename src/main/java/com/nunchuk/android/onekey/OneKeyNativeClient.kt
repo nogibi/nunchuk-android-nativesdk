@@ -7,7 +7,9 @@ import com.nunchuk.android.nativelib.LibNunchukAndroid
 
 /**
  * Initialize Nunchuk first. Serialize calls for each connection and drive every returned step.
- * After failure, timeout or disconnect, close the transport and create a fresh session.
+ * Arm timers from OneKeyStep.timeoutMs and report expiry through onTimeout().
+ * For RECONNECT, reopen the transport and resume the same session without onDisconnected().
+ * After failure or an unexpected disconnect, close the transport and create a fresh session.
  * Pass raw USB reports/BLE notifications to onData; never log PIN/passphrase writes.
  */
 class OneKeyNativeClient {
@@ -17,8 +19,10 @@ class OneKeyNativeClient {
     fun createSession(
         sessionId: String,
         transport: OneKeyTransport,
-        protocol: OneKeyProtocol = OneKeyProtocol.V1,
-    ): OneKeyStep = native.oneKeyCreateSession(sessionId, transport, protocol)
+        protocol: OneKeyProtocol = OneKeyProtocol.AUTO,
+        deviceName: String = "",
+        usbProductId: Int = 0,
+    ): OneKeyStep = native.oneKeyCreateSession(sessionId, transport, protocol, deviceName, usbProductId)
 
     @Throws(NCNativeException::class)
     fun getMasterFingerprint(sessionId: String): OneKeyStep =
@@ -31,6 +35,12 @@ class OneKeyNativeClient {
     @Throws(NCNativeException::class)
     fun cancel(sessionId: String): OneKeyStep =
         native.oneKeyCancel(sessionId)
+
+    @Throws(NCNativeException::class)
+    fun onTimeout(sessionId: String): OneKeyStep = native.oneKeyOnTimeout(sessionId)
+
+    @Throws(NCNativeException::class)
+    fun resume(sessionId: String): OneKeyStep = native.oneKeyResume(sessionId)
 
     @Throws(NCNativeException::class)
     fun onDisconnected(sessionId: String): OneKeyStep =

@@ -123,7 +123,7 @@ jobject toOneKeyStep(JNIEnv *env, const nunchuk::onekey::OneKeyStep &step) {
     auto constructor = env->GetMethodID(
         clazz, "<init>",
         "(Lcom/nunchuk/android/onekey/OneKeyStepType;Lcom/nunchuk/android/onekey/"
-        "OneKeyUserInteraction;Ljava/util/List;Lcom/nunchuk/android/onekey/OneKeyError;IZZZ)V");
+        "OneKeyUserInteraction;Ljava/util/List;Lcom/nunchuk/android/onekey/OneKeyError;IZZZI)V");
     auto type =
         enumValue(env, "com/nunchuk/android/onekey/OneKeyStepType", static_cast<int>(step.type));
     auto interaction = enumValue(env, "com/nunchuk/android/onekey/OneKeyUserInteraction",
@@ -134,7 +134,8 @@ jobject toOneKeyStep(JNIEnv *env, const nunchuk::onekey::OneKeyStep &step) {
                                  static_cast<jint>(step.request_code),
                                  static_cast<jboolean>(step.on_device_available),
                                  static_cast<jboolean>(step.on_device_required),
-                                 static_cast<jboolean>(step.attach_pin_available));
+                                 static_cast<jboolean>(step.attach_pin_available),
+                                 static_cast<jint>(step.timeout_ms));
     if (error) env->DeleteLocalRef(error);
     env->DeleteLocalRef(writes);
     env->DeleteLocalRef(interaction);
@@ -173,16 +174,23 @@ extern "C" JNIEXPORT jobject JNICALL
 Java_com_nunchuk_android_nativelib_LibNunchukAndroid_oneKeyCreateSession(JNIEnv *env, jobject thiz,
                                                                          jstring session_id,
                                                                          jobject transport,
-                                                                         jobject protocol) {
+                                                                         jobject protocol,
+                                                                         jstring device_name,
+                                                                         jint usb_product_id) {
     try {
         const auto ordinal = enumOrdinal(env, transport);
         if (ordinal < 0 || ordinal > 1) throw std::invalid_argument("Invalid OneKey transport");
         const auto protocol_ordinal = enumOrdinal(env, protocol);
-        if (protocol_ordinal < 0 || protocol_ordinal > 1)
+        if (protocol_ordinal < 0 || protocol_ordinal > 2)
             throw std::invalid_argument("Invalid OneKey protocol");
+        if (usb_product_id < 0 || usb_product_id > 0xffff)
+            throw std::invalid_argument("Invalid OneKey USB product ID");
+        nunchuk::onekey::OneKeyDeviceHints hints;
+        hints.device_name = toString(env, device_name);
+        hints.usb_product_id = static_cast<uint16_t>(usb_product_id);
         auto &session = manager().forSession(
             toString(env, session_id), static_cast<nunchuk::onekey::OneKeyTransport>(ordinal),
-            static_cast<nunchuk::onekey::OneKeyProtocol>(protocol_ordinal));
+            static_cast<nunchuk::onekey::OneKeyProtocol>(protocol_ordinal), hints);
         return toOneKeyStep(env, session.initialize());
     } catch (const std::exception &e) {
         Deserializer::convertStdException2JException(env, e);
@@ -221,6 +229,30 @@ Java_com_nunchuk_android_nativelib_LibNunchukAndroid_oneKeyCancel(JNIEnv *env, j
     try {
         auto &session = manager().forSession(toString(env, session_id));
         return toOneKeyStep(env, session.cancel());
+    } catch (const std::exception &e) {
+        Deserializer::convertStdException2JException(env, e);
+        return nullptr;
+    }
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_com_nunchuk_android_nativelib_LibNunchukAndroid_oneKeyOnTimeout(
+    JNIEnv *env, jobject thiz, jstring session_id) {
+    try {
+        auto &session = manager().forSession(toString(env, session_id));
+        return toOneKeyStep(env, session.onTimeout());
+    } catch (const std::exception &e) {
+        Deserializer::convertStdException2JException(env, e);
+        return nullptr;
+    }
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_com_nunchuk_android_nativelib_LibNunchukAndroid_oneKeyResume(
+    JNIEnv *env, jobject thiz, jstring session_id) {
+    try {
+        auto &session = manager().forSession(toString(env, session_id));
+        return toOneKeyStep(env, session.resume());
     } catch (const std::exception &e) {
         Deserializer::convertStdException2JException(env, e);
         return nullptr;
