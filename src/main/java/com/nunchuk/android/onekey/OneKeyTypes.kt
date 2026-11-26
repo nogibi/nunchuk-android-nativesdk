@@ -12,6 +12,7 @@ enum class OneKeyModel { UNKNOWN, CLASSIC, CLASSIC1S, PRO, PRO2, NEO }
 data class OneKeyError(val code: Int, val message: String, val deviceCode: Int) {
     companion object {
         // Must match libnunchuk's OneKeyErrorCode; existing numeric codes stay unchanged.
+        const val SESSION_LOST = 7
         const val BLE_UNAVAILABLE_WHILE_USB_CONNECTED = 10
     }
 }
