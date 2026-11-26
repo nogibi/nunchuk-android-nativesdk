@@ -123,7 +123,7 @@ jobject toOneKeyStep(JNIEnv *env, const nunchuk::onekey::OneKeyStep &step) {
     auto constructor = env->GetMethodID(
         clazz, "<init>",
         "(Lcom/nunchuk/android/onekey/OneKeyStepType;Lcom/nunchuk/android/onekey/"
-        "OneKeyUserInteraction;Ljava/util/List;Lcom/nunchuk/android/onekey/OneKeyError;IZZZI)V");
+        "OneKeyUserInteraction;Ljava/util/List;Lcom/nunchuk/android/onekey/OneKeyError;IZZZ)V");
     auto type =
         enumValue(env, "com/nunchuk/android/onekey/OneKeyStepType", static_cast<int>(step.type));
     auto interaction = enumValue(env, "com/nunchuk/android/onekey/OneKeyUserInteraction",
@@ -134,8 +134,7 @@ jobject toOneKeyStep(JNIEnv *env, const nunchuk::onekey::OneKeyStep &step) {
                                  static_cast<jint>(step.request_code),
                                  static_cast<jboolean>(step.on_device_available),
                                  static_cast<jboolean>(step.on_device_required),
-                                 static_cast<jboolean>(step.attach_pin_available),
-                                 static_cast<jint>(step.timeout_ms));
+                                 static_cast<jboolean>(step.attach_pin_available));
     if (error) env->DeleteLocalRef(error);
     env->DeleteLocalRef(writes);
     env->DeleteLocalRef(interaction);
@@ -220,6 +219,18 @@ Java_com_nunchuk_android_nativelib_LibNunchukAndroid_oneKeyCancel(JNIEnv *env, j
     } catch (const std::exception &e) {
         Deserializer::convertStdException2JException(env, e);
         return nullptr;
+    }
+}
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_nunchuk_android_nativelib_LibNunchukAndroid_oneKeyRemainingTimeoutMs(
+    JNIEnv *env, jobject thiz, jstring session_id) {
+    try {
+        auto &session = manager().forSession(toString(env, session_id));
+        return static_cast<jlong>(session.remainingTimeout().count());
+    } catch (const std::exception &e) {
+        Deserializer::convertStdException2JException(env, e);
+        return 0;
     }
 }
 

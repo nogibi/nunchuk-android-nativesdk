@@ -7,7 +7,8 @@ import com.nunchuk.android.nativelib.LibNunchukAndroid
 
 /**
  * Initialize Nunchuk first. Serialize calls for each connection and drive every returned step.
- * Arm timers from OneKeyStep.timeoutMs and report expiry through onTimeout().
+ * For WRITE, AWAITING_USER and RECONNECT, arm a timer with remainingTimeoutMs(sessionId).
+ * Keep it on READ_MORE, clear it on completion or failure, and report expiry through onTimeout().
  * For RECONNECT, reopen the transport and resume the same session without onDisconnected().
  * After failure or an unexpected disconnect, close the transport and create a fresh session.
  * Pass raw USB reports/BLE notifications to onData; never log PIN/passphrase writes.
@@ -32,6 +33,9 @@ class OneKeyNativeClient {
     @Throws(NCNativeException::class)
     fun cancel(sessionId: String): OneKeyStep =
         native.oneKeyCancel(sessionId)
+
+    @Throws(NCNativeException::class)
+    fun remainingTimeoutMs(sessionId: String): Long = native.oneKeyRemainingTimeoutMs(sessionId)
 
     @Throws(NCNativeException::class)
     fun onTimeout(sessionId: String): OneKeyStep = native.oneKeyOnTimeout(sessionId)

@@ -2305,6 +2305,9 @@ internal class LibNunchukAndroid {
     external fun oneKeyCancel(sessionId: String): OneKeyStep
 
     @Throws(NCNativeException::class)
+    external fun oneKeyRemainingTimeoutMs(sessionId: String): Long
+
+    @Throws(NCNativeException::class)
     external fun oneKeyOnTimeout(sessionId: String): OneKeyStep
 
     @Throws(NCNativeException::class)

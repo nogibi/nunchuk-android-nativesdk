@@ -25,8 +25,6 @@ data class OneKeyStep(
     val onDeviceAvailable: Boolean = false,
     val onDeviceRequired: Boolean = false,
     val attachPinAvailable: Boolean = false,
-    // Arm/replace the timer when nonzero, then call onTimeout().
-    val timeoutMs: Int = 0,
 )
 
 data class OneKeyDeviceInfo(
